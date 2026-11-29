@@ -1,47 +1,69 @@
 # HashInspector
 
-A lightweight Python CLI for identifying **possible password hash formats** from prefixes, lengths and optional application context.
+A lightweight Python tool for identifying possible password hash formats, hashing algorithms, and application-specific schemes.
 
-**Author:** [V0ct0r](https://github.com/V0ct0r) · **Version:** 1.0.0
+Developed by [V0ct0r](https://github.com/V0ct0r).
 
 ## Features
 
-- Recognizes bcrypt, Argon2 and Werkzeug `pbkdf2:` / `scrypt:` prefixes.
-- Suggests candidate algorithms for 32-, 40-, 64- and 128-character hexadecimal digests.
-- Accepts an optional field name and salt to provide context-specific hints.
-- Includes a contextual rule for the `passwordStrong` field used by Gibbon LMS.
-- Runs on Windows and Linux with **no third-party Python packages**.
-
-> **Important:** HashInspector performs **heuristic identification**, not cracking or cryptographic verification. Several algorithms share digest lengths. A field name and a salt are clues, not definitive proof of an algorithm.
-
-## Requirements
-
-Python 3.8 or newer.
+- Recognizes common formats such as bcrypt, Argon2, and Werkzeug PBKDF2/scrypt.
+- Suggests possible algorithms for hexadecimal hashes based on their length.
+- Supports optional field names and salts for additional context.
+- Includes contextual detection for Gibbon LMS `passwordStrong` hashes.
+- Displays identification confidence and format details.
+- Runs on Windows and Linux without external Python dependencies.
 
 ## Installation
 
+**1. Clone the repository**
+
 ```bash
 git clone https://github.com/V0ct0r/HashInspector.git
+```
+
+**2. Navigate to the project directory**
+
+```bash
 cd HashInspector
 ```
 
+**3. Check your Python installation**
+
+```bash
+python3 --version
+```
+
+On Windows, use `python --version` instead.
+
 ## Usage
 
-On Kali Linux / other Linux distributions:
+**Basic usage (Kali Linux / Linux)**
 
 ```bash
 python3 HashInspector.py
 ```
 
-On Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
 python .\HashInspector.py
 ```
 
-The script asks for a hash, an optional field name and an optional salt.
+**Interactive mode**
 
-### Example: application-specific context
+When the program starts, it asks for three values:
+
+```text
+[*] Enter hash: <HASH>
+[*] Field name (optional): <FIELD_NAME>
+[*] Salt (optional): <SALT>
+```
+
+The field name and salt are optional. Press Enter to leave either field blank.
+
+## Example Output
+
+Example using a Gibbon LMS-style `passwordStrong` field:
 
 ```text
 [*] Enter hash: 067f746faca44f170c6cd9d7c4bdac6bc342c608687733f80ff784242b0b0c03
@@ -61,25 +83,30 @@ The script asks for a hash, an optional field name and an optional salt.
 [!] Identification is heuristic; verify against the application's implementation.
 ```
 
-The Hashcat mode is shown as a **format hint** only. Confirm the actual construction from the application's source code before relying on it.
+*The output illustrates a contextual identification. It does not prove the algorithm or recover a password.*
 
-## Supported patterns
+## How It Works
 
-| Pattern | Identification |
-| --- | --- |
-| `$2a$`, `$2b$`, `$2y$` | bcrypt |
-| `$argon2...` | Argon2 |
-| `pbkdf2:...` / `scrypt:...` | Werkzeug formats |
-| 32 hexadecimal characters | MD5, NTLM or another 128-bit digest |
-| 40 hexadecimal characters | SHA-1 or another 160-bit digest |
-| 64 hexadecimal characters | SHA-256 or another 256-bit digest |
-| 128 hexadecimal characters | SHA-512 or another 512-bit digest |
-| `passwordStrong` + salt + 64 hex characters | Possible Gibbon LMS salted SHA-256 |
+HashInspector examines the input for recognizable prefixes, hexadecimal lengths, and optional application-specific context.
+
+For example, a 64-character hexadecimal string may be a SHA-256 digest, but its length alone cannot establish the algorithm. Providing a known field name and salt can narrow the possibilities without confirming them cryptographically.
+
+The tool does not crack hashes or verify candidate passwords.
+
+## Requirements
+
+- Python 3.8 or newer.
+- Windows or Linux.
+- No additional Python packages.
 
 ## Disclaimer
 
-For education and authorized security assessment only. Do not treat format guesses as verified findings.
+This project is intended for educational purposes, password auditing, and authorized security assessments only.
+
+Hash identification is heuristic. Verify any security finding against the relevant application's implementation.
 
 ## Author
 
-[V0ct0r](https://github.com/V0ct0r)
+**V0ct0r**
+
+GitHub: https://github.com/V0ct0r
